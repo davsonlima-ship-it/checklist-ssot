@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checklist de Roteirização</title>
+  <style>
+    :root{--blue:#2f3dbf;--line:#e5e7eb;--muted:#6b7280;--shadow:0 6px 18px rgba(0,0,0,.08);}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#fff;color:#111827;}
+    .page{max-width:1200px;margin:14px auto;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;}
+    .topbar{display:grid;grid-template-columns:220px 1fr 220px;align-items:center;gap:12px;padding:16px 18px 8px;border-bottom:2px solid var(--line);}
+    .brand-left{display:flex;gap:12px;align-items:flex-start;}
+    .brand-left .big{font-weight:800;letter-spacing:.5px;color:var(--blue);font-size:40px;line-height:1;}
+    .brand-left .desc{font-size:12px;color:var(--muted);line-height:1.2;margin-top:2px;max-width:160px;}
+    .title{text-align:center;font-weight:800;color:var(--blue);font-size:28px;}
+    .brand-right{text-align:right;font-weight:700;color:#6aa84f;font-size:28px;line-height:1;}
+    .brand-right small{display:block;color:#3b82f6;font-weight:800;font-size:22px;}
+    .filters{padding:12px 18px;border-bottom:2px solid var(--line);}
+    .filters-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+    .control{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:6px;padding:8px 10px;}
+    .control label{display:block;font-size:12px;color:var(--blue);letter-spacing:.3px;margin-bottom:4px;text-transform:uppercase;}
+    select{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;outline:none;background:#fff;font-size:14px;}
+    .center-box{margin:14px 18px;border:1px solid #999;background:#f3f4f6;border-radius:4px;height:70px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-weight:900;color:#ff4d00;font-size:16px;letter-spacing:.4px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px 12px;}
+    .card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;}
+    .card h3{margin:0;padding:10px 12px;font-size:12px;color:var(--blue);letter-spacing:.3px;text-transform:uppercase;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .table-wrap{max-height:360px;overflow:auto;}
+    table{width:100%;border-collapse:collapse;font-size:12px;}
+    th,td{padding:8px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top;}
+    th{position:sticky;top:0;background:#fff;z-index:2;color:#111827;text-align:left;border-bottom:1px solid var(--line);}
+    .muted{color:var(--muted)}
+    .checkcell{width:44px;text-align:center;}
+    .rowdone{opacity:.65;text-decoration:line-through;}
+    .links a{color:#1d4ed8;text-decoration:none}
+    .links a:hover{text-decoration:underline}
+    .small{font-size:11px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line);}
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div class="brand-left">
+      <div class="big">SSOT</div>
+      <div class="desc">Sem login. Atualiza a cada 10 min.</div>
+    </div>
+    <div class="title">Checklist de Roteirização</div>
+    <div class="brand-right">routing<small>tower</small></div>
+  </div>
+
+  <div class="filters">
+    <div class="filters-grid">
+      <div class="control">
+        <label>SVC_ID *</label>
+        <select id="fSvc"></select>
+      </div>
+      <div class="control">
+        <label>CICLO *</label>
+        <select id="fCiclo"></select>
+      </div>
+      <div class="control">
+        <label>REGIONAL (links)</label>
+        <select id="fRegional"></select>
+      </div>
+      <div class="control">
+        <label>ZONE_NAME (SSOT)</label>
+        <select id="fZone"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-box">Selecione SVC_ID + CICLO para carregar os dados</div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span>Etapas (Sequencia)</span><span class="muted" id="countSeq">-</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CASO</th><th>ETAPA</th><th>SERVIÇO</th><th>OBS</th></tr></thead>
+          <tbody id="seqBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span>Routing Clock (RC)</span><span class="muted" id="countRC">-</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dia</th>
+              <th>Meta Início Sorting</th>
+              <th>Início Routing</th>
+              <th>Fim Routing</th>
+              <th>Status</th>
+              <th>Turno</th>
+            </tr>
+          </thead>
+          <tbody id="rcBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3><span>Links</span><span class="muted" id="countLinks">-</span></h3>
+      <div class="table-wrap">
+        <table class="links">
+          <thead>
+            <tr>
+              <th class="checkcell">OK</th>
+              <th>Regional</th><th>Chat</th><th>UR</th><th>Drive</th>
+              <th>Roadmap</th><th>Cheapest</th><th>Volumosos</th><th>Sheet´s Query</th>
+            </tr>
+          </thead>
+          <tbody id="linksBody"></tbody>
+        </table>
+      </div>
+      <div class="small">Evolução (Links) salva no navegador.</div>
+    </div>
+
+    <div class="card">
+      <h3><span>SSOT (Parâmetros)</span><span class="muted" id="countSSOT">-</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="checkcell">OK</th>
+              <th>ZONE_NAME</th><th>PREFIXO</th><th>MODAL</th>
+              <th>OCUPAÇÃO</th><th>PARADAS</th><th>ORH</th><th>SPR</th>
+              <th>Nodos</th><th>Bulky</th><th>Coleta_LM</th>
+            </tr>
+          </thead>
+          <tbody id="ssotBody"></tbody>
+        </table>
+      </div>
+      <div class="small">Evolução (SSOT) salva no navegador.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 18px 18px;">
+    <h3><span>Status</span><span class="muted" id="status">Aguardando filtros…</span></h3>
+    <div class="small">Atualização automática a cada 10 min (quando SVC_ID + CICLO estiverem selecionados).</div>
+  </div>
+</div>
+
+<script>
+const CSV_SEQUENCIA_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREHFmznc9nU9H5_CAHcy1YtrhmowU8j6l0TSkpsgZ9hHxs3JKG0XEfHK6CjGugujpLRsW9hpEpdwq9/pub?gid=830955486&single=true&output=csv";
+const CSV_RC_URL        = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREHFmznc9nU9H5_CAHcy1YtrhmowU8j6l0TSkpsgZ9hHxs3JKG0XEfHK6CjGugujpLRsW9hpEpdwq9/pub?gid=0&single=true&output=csv";
+const CSV_LINKS_URL     = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREHFmznc9nU9H5_CAHcy1YtrhmowU8j6l0TSkpsgZ9hHxs3JKG0XEfHK6CjGugujpLRsW9hpEpdwq9/pub?gid=310703570&single=true&output=csv";
+const SSOT_API_URL      = "https://script.google.com/a/macros/mercadolivre.com/s/AKfycbxllm-_lynHT8_izH0SW7pB6Z8D5XdCuKO7BB9XacNwtt5TXKQBw79x0zujE7e-x10Q/exec";
+
+const COL_SEQ = { svc:"SVC_ID", ciclo:"CICLO", caso:"CASO", etapa:"ETAPA", servico:"SERVIÇO", obs:"OBS" };
+
+const COL_RC = {
+  svc: "SVC_ID", ciclo: "CICLO", meta: "Meta Início Sorting",
+  seg_ini:"Inicio Routing Seg", seg_fim:"Fim - Routing Seg", seg_status:"Status Ciclo Seg", seg_turno:"Turno Seg",
+  ter_ini:"Inicio Routing Ter", ter_fim:"Fim - Routing Ter", ter_status:"Status Ciclo Ter", ter_turno:"Turno Ter",
+  qua_ini:"Inicio Routing - Qua", qua_fim:"Fim - Routing Qua", qua_status:"Status Ciclo Qua", qua_turno:"Turno Qua",
+  qui_ini:"Inicio Routing Qui", qui_fim:"Fim - Routing Qui", qui_status:"Status Ciclo Qui", qui_turno:"Turno Qui",
+  sex_ini:"Inicio Routing Sex", sex_fim:"Fim - Routing Sex", sex_status:"Status Ciclo Sex", sex_turno:"Turno Sex",
+  sab_ini:"Inicio Routing Sáb", sab_fim:"Fim - Routing Sáb", sab_status:"Status Ciclo Sáb", sab_turno:"Turno Sáb",
+  dom_ini:"Inicio Routing Dom", dom_fim:"Fim - Routing Dom", dom_status:"Status Ciclo Dom", dom_turno:"Turno Dom",
+};
+
+const COL_LNK = {
+  svc:"SVC_ID", ciclo:"CICLO", regional:"Regional",
+  chat:"Chat", ur:"UR", drive:"Drive",
+  roadmap:"Word Query Roadmap", cheapest:"Word Query Cheapest",
+  volum:"Word Query Volumosos", sheetq:"Sheet´s Query"
+};
+
+const COL_SSOT = {
+  svc:"SVC_ID", zone:"ZONE_NAME", ciclo:"CICLO", prefixo:"PREFIXO", modal:"MODAL",
+  ocup:"OCUPAÇÃO (##,##%)", paradas:"PARADAS (número)", orh:"ORH (minutos)", spr:"SPR (número)",
+  nodos:"Nodos (y/n)", bulky:"Bulky (y/n)", coleta:"Coleta_LM (y/n)"
+};
+
+let seqRows=[], rcRows=[], linkRows=[], ssotRows=[];
+
+function splitCSVLine(line){
+  const out=[]; let cur=""; let inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch === '"'){
+      if(inQ && line[i+1] === '"'){ cur+='"'; i++; }
+      else inQ=!inQ;
+    } else if(ch === "," && !inQ){
+      out.push(cur); cur="";
+    } else cur+=ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseCSV(text){
+  const lines=text.replace(/\r/g,"").split("\n").filter(l=>l.trim()!=="");
+  const headers=splitCSVLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const cells=splitCSVLine(line);
+    const obj={};
+    headers.forEach((h,i)=>obj[h]=(cells[i]??"").trim());
+    return obj;
+  });
+}
+function uniq(arr){
+  return [...new Set(arr.filter(v=>v && v!=="-"))].sort((a,b)=>a.localeCompare(b));
+}
+function setSelectOptions(sel, values, placeholder){
+  sel.innerHTML="";
+  const all=document.createElement("option");
+  all.value=""; all.textContent=placeholder;
+  sel.appendChild(all);
+  values.forEach(v=>{
+    const o=document.createElement("option");
+    o.value=v; o.textContent=v;
+    sel.appendChild(o);
+  });
+}
+
+function getFilters(){
+  return {
+    svc: document.getElementById("fSvc").value,
+    ciclo: document.getElementById("fCiclo").value,
+    regional: document.getElementById("fRegional").value,
+    zone: document.getElementById("fZone").value,
+  };
+}
+function requiredFiltersOK(){
+  const f=getFilters();
+  return !!(f.svc && f.ciclo);
+}
+
+function keyLinks(r){ return ["links", r[COL_LNK.svc], r[COL_LNK.ciclo], r[COL_LNK.regional]].join(" | "); }
+function keySSOT(r){ return ["ssot", r[COL_SSOT.svc], r[COL_SSOT.ciclo], r[COL_SSOT.zone], r[COL_SSOT.prefixo], r[COL_SSOT.modal]].join(" | "); }
+function isDone(key){ return localStorage.getItem("done::"+key)==="1"; }
+function setDone(key,val){ localStorage.setItem("done::"+key, val?"1":"0"); }
+
+async function fetchText(url){
+  const u = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+  const res = await fetch(u, { cache:"no-store" });
+  if(!res.ok) throw new Error(`Falha: ${res.status}`);
+  return await res.text();
+}
+async function loadCSVs(){
+  const [csvSeq, csvRC, csvLinks] = await Promise.all([
+    fetchText(CSV_SEQUENCIA_URL),
+    fetchText(CSV_RC_URL),
+    fetchText(CSV_LINKS_URL),
+  ]);
+  seqRows = parseCSV(csvSeq);
+  rcRows = parseCSV(csvRC);
+  linkRows = parseCSV(csvLinks);
+}
+async function loadSSOTFiltered(){
+  const f=getFilters();
+  const url = `${SSOT_API_URL}?svc=${encodeURIComponent(f.svc)}&ciclo=${encodeURIComponent(f.ciclo)}&t=${Date.now()}`;
+  const res = await fetch(url, { cache:"no-store" });
+  const json = await res.json();
+  ssotRows = json.rows || [];
+}
+
+function filteredSequencia(){
+  const f=getFilters();
+  return seqRows.filter(r => r[COL_SEQ.svc]===f.svc && r[COL_SEQ.ciclo]===f.ciclo);
+}
+function filteredRC(){
+  const f=getFilters();
+  return rcRows.filter(r => r[COL_RC.svc]===f.svc && r[COL_RC.ciclo]===f.ciclo);
+}
+function filteredLinks(){
+  const f=getFilters();
+  return linkRows.filter(r=>{
+    if(r[COL_LNK.svc]!==f.svc) return false;
+    if(r[COL_LNK.ciclo]!==f.ciclo) return false;
+    if(f.regional && r[COL_LNK.regional]!==f.regional) return false;
+    return true;
+  });
+}
+function filteredSSOT(){
+  const f=getFilters();
+  return ssotRows.filter(r=>{
+    if(r[COL_SSOT.svc]!==f.svc) return false;
+    if(r[COL_SSOT.ciclo]!==f.ciclo) return false;
+    if(f.zone && r[COL_SSOT.zone]!==f.zone) return false;
+    return true;
+  });
+}
+
+function normalizeRCWeek(rcRow){
+  const meta = rcRow?.[COL_RC.meta] || "-";
+  const days = [
+    { dia:"Seg", ini:COL_RC.seg_ini, fim:COL_RC.seg_fim, st:COL_RC.seg_status, tr:COL_RC.seg_turno },
+    { dia:"Ter", ini:COL_RC.ter_ini, fim:COL_RC.ter_fim, st:COL_RC.ter_status, tr:COL_RC.ter_turno },
+    { dia:"Qua", ini:COL_RC.qua_ini, fim:COL_RC.qua_fim, st:COL_RC.qua_status, tr:COL_RC.qua_turno },
+    { dia:"Qui", ini:COL_RC.qui_ini, fim:COL_RC.qui_fim, st:COL_RC.qui_status, tr:COL_RC.qui_turno },
+    { dia:"Sex", ini:COL_RC.sex_ini, fim:COL_RC.sex_fim, st:COL_RC.sex_status, tr:COL_RC.sex_turno },
+    { dia:"Sáb", ini:COL_RC.sab_ini, fim:COL_RC.sab_fim, st:COL_RC.sab_status, tr:COL_RC.sab_turno },
+    { dia:"Dom", ini:COL_RC.dom_ini, fim:COL_RC.dom_fim, st:COL_RC.dom_status, tr:COL_RC.dom_turno },
+  ];
+  return days.map(d=>({
+    Dia: d.dia, Meta: meta,
+    Inicio: rcRow?.[d.ini] || "-", Fim: rcRow?.[d.fim] || "-",
+    Status: rcRow?.[d.st] || "-", Turno: rcRow?.[d.tr] || "-",
+  }));
+}
+
+function tdText(tr, text){
+  const td=document.createElement("td");
+  td.textContent = (text && String(text).trim()!=="") ? text : "-";
+  tr.appendChild(td);
+}
+function tdLink(tr, url){
+  const td=document.createElement("td");
+  if(url && url.trim()!=="-" && url.trim()!==""){
+    const a=document.createElement("a");
+    a.href=url; a.target="_blank"; a.rel="noopener";
+    a.textContent="Abrir";
+    td.appendChild(a);
+  } else td.textContent="-";
+  tr.appendChild(td);
+}
+
+function clearTables(){
+  ["seqBody","rcBody","linksBody","ssotBody"].forEach(id=>document.getElementById(id).innerHTML="");
+  ["countSeq","countRC","countLinks","countSSOT"].forEach(id=>document.getElementById(id).textContent="-");
+}
+
+function renderSequencia(rows){
+  document.getElementById("countSeq").textContent = `${rows.length} linhas`;
+  const tb=document.getElementById("seqBody"); tb.innerHTML="";
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    tdText(tr, r["CASO"]); tdText(tr, r["ETAPA"]); tdText(tr, r["SERVIÇO"]); tdText(tr, r["OBS"]);
+    tb.appendChild(tr);
+  });
+}
+
+function renderRC(rows){
+  const tb=document.getElementById("rcBody"); tb.innerHTML="";
+  if(!rows || rows.length===0){
+    document.getElementById("countRC").textContent = `0 dias`;
+    return;
+  }
+  const week = normalizeRCWeek(rows[0]);
+  document.getElementById("countRC").textContent = `${week.length} dias`;
+  week.forEach(r=>{
+    const tr=document.createElement("tr");
+    tdText(tr, r.Dia); tdText(tr, r.Meta); tdText(tr, r.Inicio); tdText(tr, r.Fim); tdText(tr, r.Status); tdText(tr, r.Turno);
+    tb.appendChild(tr);
+  });
+}
+
+function renderLinks(rows){
+  document.getElementById("countLinks").textContent = `${rows.length} linhas`;
+  const tb=document.getElementById("linksBody"); tb.innerHTML="";
+  rows.forEach(r=>{
+    const key=keyLinks(r);
+    const done=isDone(key);
+    const tr=document.createElement("tr");
+    if(done) tr.classList.add("rowdone");
+
+    const td=document.createElement("td");
+    td.className="checkcell";
+    const cb=document.createElement("input");
+    cb.type="checkbox"; cb.checked=done;
+    cb.onchange=()=>{ setDone(key, cb.checked); renderAll(); };
+    td.appendChild(cb);
+    tr.appendChild(td);
+
+    tdText(tr, r["Regional"]);
+    tdLink(tr, r["Chat"]);
+    tdLink(tr, r["UR"]);
+    tdLink(tr, r["Drive"]);
+    tdLink(tr, r["Word Query Roadmap"]);
+    tdLink(tr, r["Word Query Cheapest"]);
+    tdLink(tr, r["Word Query Volumosos"]);
+    tdLink(tr, r["Sheet´s Query"]);
+    tb.appendChild(tr);
+  });
+}
+
+function renderSSOT(rows){
+  document.getElementById("countSSOT").textContent = `${rows.length} linhas`;
+  const tb=document.getElementById("ssotBody"); tb.innerHTML="";
+  rows.forEach(r=>{
+    const key=keySSOT(r);
+    const done=isDone(key);
+    const tr=document.createElement("tr");
+    if(done) tr.classList.add("rowdone");
+
+    const td=document.createElement("td");
+    td.className="checkcell";
+    const cb=document.createElement("input");
+    cb.type="checkbox"; cb.checked=done;
+    cb.onchange=()=>{ setDone(key, cb.checked); renderAll(); };
+    td.appendChild(cb);
+    tr.appendChild(td);
+
+    tdText(tr, r["ZONE_NAME"]);
+    tdText(tr, r["PREFIXO"]);
+    tdText(tr, r["MODAL"]);
+    tdText(tr, r["OCUPAÇÃO (##,##%)"]);
+    tdText(tr, r["PARADAS (número)"]);
+    tdText(tr, r["ORH (minutos)"]);
+    tdText(tr, r["SPR (número)"]);
+    tdText(tr, r["Nodos (y/n)"]);
+    tdText(tr, r["Bulky (y/n)"]);
+    tdText(tr, r["Coleta_LM (y/n)"]);
+    tb.appendChild(tr);
+  });
+}
+
+function updateSelectsBase(){
+  const svcAll = uniq([ ...seqRows, ...rcRows, ...linkRows ].map(r=>r["SVC_ID"]));
+  const cicloAll = uniq([ ...seqRows, ...rcRows, ...linkRows ].map(r=>r["CICLO"]));
+  setSelectOptions(document.getElementById("fSvc"), svcAll, "Selecione");
+  setSelectOptions(document.getElementById("fCiclo"), cicloAll, "Selecione");
+  setSelectOptions(document.getElementById("fRegional"), uniq(linkRows.map(r=>r["Regional"])), "Todos");
+}
+function updateZoneFromSSOT(){
+  setSelectOptions(document.getElementById("fZone"), uniq(ssotRows.map(r=>r["ZONE_NAME"])), "Todos");
+}
+
+async function renderAll(){
+  const statusEl=document.getElementById("status");
+  if(!requiredFiltersOK()){
+    clearTables();
+    statusEl.textContent="Selecione SVC_ID e CICLO.";
+    return;
+  }
+  renderSequencia(filteredSequencia());
+  renderRC(filteredRC());
+  renderLinks(filteredLinks());
+  renderSSOT(filteredSSOT());
+  statusEl.textContent="OK (filtrado por SVC_ID + CICLO).";
+}
+
+async function reloadWithCurrentFilters(){
+  const statusEl=document.getElementById("status");
+  if(!requiredFiltersOK()){
+    clearTables();
+    statusEl.textContent="Selecione SVC_ID e CICLO.";
+    return;
+  }
+  statusEl.textContent="Atualizando…";
+  await loadCSVs();
+  await loadSSOTFiltered();
+  updateSelectsBase();
+  updateZoneFromSSOT();
+  await renderAll();
+  statusEl.textContent="Atualizado.";
+}
+
+async function init(){
+  const statusEl=document.getElementById("status");
+  statusEl.textContent="Carregando bases CSV…";
+  await loadCSVs();
+  updateSelectsBase();
+  statusEl.textContent="Selecione SVC_ID e CICLO.";
+
+  document.getElementById("fSvc").addEventListener("change", reloadWithCurrentFilters);
+  document.getElementById("fCiclo").addEventListener("change", reloadWithCurrentFilters);
+  document.getElementById("fRegional").addEventListener("change", renderAll);
+  document.getElementById("fZone").addEventListener("change", renderAll);
+
+  const AUTO_REFRESH_MS = 10 * 60 * 1000;
+  setInterval(() => {
+    if(!requiredFiltersOK()) return;
+    reloadWithCurrentFilters().catch(()=>{
+      document.getElementById("status").textContent="Falha na atualização automática.";
+    });
+  }, AUTO_REFRESH_MS);
+}
+
+init().catch(()=>{
+  document.getElementById("status").textContent="Erro ao iniciar. Verifique URLs/publicação.";
+});
+</script>
+</body>
+</html>
